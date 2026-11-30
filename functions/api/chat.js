@@ -126,3 +126,32 @@ export async function onRequestPost({ request, env }) {
 export async function onRequest() {
   return reply({ error: "method_not_allowed" }, 405);
 }
+
+// DIAGNOSTIC TEMPORAIRE : GET /api/chat
+export async function onRequestGet({ env }) {
+  const out = {
+    key_present: !!env.GEMINI_API_KEY,
+    model: (env.GEMINI_MODEL || "gemini-2.5-flash").trim(),
+  };
+  if (!env.GEMINI_API_KEY) return reply(out);
+  try {
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(out.model) + ":generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "Dis bonjour" }] }],
+          generationConfig: { maxOutputTokens: 50 },
+        }),
+      }
+    );
+    out.gemini_status = r.status;
+    const d = await r.json().catch(() => ({}));
+    out.gemini_message = d.error ? d.error.message : "ok";
+  } catch (e) {
+    out.gemini_message = "unreachable";
+  }
+  return reply(out);
+}
