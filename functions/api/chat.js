@@ -90,7 +90,7 @@ function build(body) {
       prompt:
         "Niveau : " + levels[lv] + "\nThème : " + th +
         (q ? "\nMessage de l'apprenant : " + q : "") +
-        "\n\nCrée la leçon.",
+               "\n\nCrée la leçon. Si un message de l'apprenant est donné, traduis-le ou corrige-le simplement, sans inventer de contexte ni de commentaire sur l'apprenant. Ne promets jamais de corriger les réponses de l'exercice : l'apprenant ne peut pas te répondre ici. Place le corrigé de l'exercice à la toute fin, sous le titre « Corrigé ».", 
       max: 2048,
     };
   }
