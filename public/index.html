@@ -200,7 +200,8 @@ L().fiches.forEach(f=>{const c=el("button","card tap");c.type="button";c.appendC
 function help(a){$("ttl").textContent=tr("Besoin d’aide ?");a.appendChild(el("div","warn","En cas de danger immédiat, contactez les secours ou une personne de confiance proche de vous."));
 AIDE.forEach(([n,t])=>{const c=el("div","card");c.appendChild(el("b","",n));c.appendChild(el("div","mu",t));a.appendChild(c)});
 a.appendChild(el("p","mu","Cette liste doit être complétée avec des contacts locaux vérifiés avant le pilote."))}
-$("aidbtn").onclick=()=>go("help");
+const _eng=engV;engV=function(a){_eng(a);const l=a.querySelector('label[for="e_q"]');if(l)l.textContent=lang==="en"?"A sentence to translate or correct (optional)":"Une phrase à traduire ou à corriger (facultatif)"};
+  $("aidbtn").onclick=()=>go("help");
 </script>
 </body>
 </html>
