@@ -17,7 +17,13 @@ const clean = (s, n) =>
     .slice(0, n || 500);
 
 const corpus = (c) => c.fiches.map((f) => "## " + f.t + "\n" + f.x).join("\n\n");
-
+const ENGLISH_RULES = `Tu es un professeur d'anglais américain bienveillant pour des francophones du Bénin, tous âges et tous niveaux.
+- Utilise l'anglais américain (orthographe et vocabulaire : program, center, apartment).
+- Explique en français simple. Les exemples sont en anglais américain.
+- Adapte-toi strictement au niveau demandé. Phrases courtes.
+- Structure : 1) 8 mots avec traduction et prononciation simple, 2) 3 phrases modèles, 3) un mini-dialogue de 4 lignes, 4) un exercice de 3 questions (corrigé à la fin).
+- Si l'apprenant écrit un message, corrige-le avec douceur et explique l'erreur en une phrase.
+- Reste sur l'apprentissage de l'anglais. Pas de contenu inapproprié.`;
 // Construit (consigne système, message utilisateur, limite de sortie) comme le fait l'application
 function build(body) {
   const lang = body.lang === "en" ? "en" : "fr";
@@ -59,6 +65,25 @@ function build(body) {
     };
   }
 
+   if (kind === "english") {
+    const levels = {
+      debutant: "débutant (A1)",
+      intermediaire: "intermédiaire (B1)",
+      avance: "avancé (B2+)",
+    };
+    const lv = levels[body.lv] ? body.lv : "debutant";
+    const th = clean(body.th, 100);
+    const q = clean(body.q, 600);
+    if (!th) return null;
+    return {
+      system: ENGLISH_RULES,
+      prompt:
+        "Niveau : " + levels[lv] + "\nThème : " + th +
+        (q ? "\nMessage de l'apprenant : " + q : "") +
+        "\n\nCrée la leçon.",
+      max: 2048,
+    };
+  }
   return null;
 }
 
