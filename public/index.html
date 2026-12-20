@@ -201,6 +201,35 @@ function help(a){$("ttl").textContent=tr("Besoin d’aide ?");a.appendChild(el("
 AIDE.forEach(([n,t])=>{const c=el("div","card");c.appendChild(el("b","",n));c.appendChild(el("div","mu",t));a.appendChild(c)});
 a.appendChild(el("p","mu","Cette liste doit être complétée avec des contacts locaux vérifiés avant le pilote."))}
 const _eng=engV;engV=function(a){_eng(a);const l=a.querySelector('label[for="e_q"]');if(l)l.textContent=lang==="en"?"A sentence to translate or correct (optional)":"Une phrase à traduire ou à corriger (facultatif)"};
+  Object.assign(EN,{"Leçon":"Lesson","Converser":"Chat","Commencer la conversation":"Start the conversation","Nouvelle conversation":"New conversation","Votre message en anglais…":"Your message in English…","Écrivez en anglais. Si vous ne savez pas, écrivez en français : l’IA vous aidera.":"Write in English. If you do not know how, write in French: the AI will help you.","Conversation générée par IA : vérifiez les corrections avant de les retenir.":"AI-generated conversation: check the corrections before memorizing them."});
+let engMode="lesson",talkMsgs=[],talkBusy=false,talkErr="",talkF={},talkDraft="";
+async function talkSend(q){if(talkBusy)return;const lv=$("t_l").value,th=$("t_t").value;talkF={lv,th};
+const h=talkMsgs.filter(m=>!m.e).map(m=>({r:m.r,t:clean(m.t,600)}));
+if(q){talkMsgs.push({r:"u",t:q});if(risky(q))talkMsgs.push({r:"a",e:1,t:tr("Vous n’êtes pas seule. En cas de danger immédiat, appelez les secours ou une personne de confiance. Appuyez sur « Besoin d’aide ? » en haut de l’écran pour les contacts.")})}
+talkBusy=true;talkErr="";render();
+try{const out=await ask("",{kind:"talk",lang:lang,lv:lv,th:th,q:q,h:h});talkMsgs.push({r:"a",t:out})}catch(e){talkErr=e.message;if(q){talkMsgs=talkMsgs.filter(m=>!(m.r==="u"&&m.t===q));talkDraft=q}}
+talkBusy=false;render();window.scrollTo(0,document.body.scrollHeight)}
+const _engBase=engV;
+engV=function(a){const bar=el("div","btns");
+[["lesson","Leçon"],["talk","Converser"]].forEach(([k,t])=>{const b=el("button","btn"+(engMode===k?"":" sec"),t);b.type="button";b.onclick=()=>{engMode=k;render()};bar.appendChild(b)});
+if(engMode!=="talk"){_engBase(a);a.insertBefore(bar,a.firstChild);return}
+$("ttl").textContent=tr("Apprendre l’anglais");a.appendChild(bar);const E=ENG[lang];
+a.appendChild(el("p","mu","Écrivez en anglais. Si vous ne savez pas, écrivez en français : l’IA vous aidera."));
+const l1=el("label","","Niveau");l1.htmlFor="t_l";a.appendChild(l1);
+const s1=el("select");s1.id="t_l";E.lv.forEach(([v,t])=>{const o=el("option","",t);o.value=v;s1.appendChild(o)});if(talkF.lv)s1.value=talkF.lv;a.appendChild(s1);
+const l2=el("label","","Thème");l2.htmlFor="t_t";a.appendChild(l2);
+const s2=el("select");s2.id="t_t";E.th.forEach(t=>s2.appendChild(el("option","",t)));if(talkF.th&&E.th.includes(talkF.th))s2.value=talkF.th;a.appendChild(s2);
+const log=el("div");log.setAttribute("role","log");log.setAttribute("aria-live","polite");
+talkMsgs.forEach(m=>{const d=el("div","msg "+(m.r==="u"?"me":m.e?"ia err":"ia"),m.t);if(m.r==="a"&&!m.e){d.className+=" md";d.textContent="";md(d,m.t)}log.appendChild(d)});a.appendChild(log);
+if(!talkMsgs.length){const b=el("button","btn","Commencer la conversation");b.disabled=talkBusy;b.onclick=()=>talkSend("");a.appendChild(b)}
+else{const row=el("div","row");const i=el("input");i.maxLength=300;i.placeholder=tr("Votre message en anglais…");i.setAttribute("aria-label",tr("Votre message en anglais…"));i.value=talkDraft;i.oninput=()=>{talkDraft=i.value};
+const sb=el("button","btn","Envoyer");sb.disabled=talkBusy;
+const send1=()=>{const q=clean(i.value,300);if(!q||talkBusy)return;talkDraft="";talkSend(q)};
+sb.onclick=send1;i.onkeydown=e=>{if(e.key==="Enter")send1()};row.append(i,sb);a.appendChild(row);
+const nb=el("button","btn sec","Nouvelle conversation");nb.style.marginTop="12px";nb.onclick=()=>{talkMsgs=[];talkErr="";talkDraft="";render()};a.appendChild(nb)}
+if(talkBusy){const p=el("p","mu","Réflexion en cours…");p.prepend(el("span","spin"));a.appendChild(p)}
+if(talkErr){const w=el("div","warn",talkErr);w.setAttribute("role","alert");a.appendChild(w)}
+a.appendChild(el("p","mu","Conversation générée par IA : vérifiez les corrections avant de les retenir."))};
   $("aidbtn").onclick=()=>go("help");
 </script>
 </body>
