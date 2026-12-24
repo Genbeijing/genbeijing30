@@ -249,6 +249,16 @@ r.onerror=ev=>{st.textContent=tr(ev.error==="not-allowed"||ev.error==="service-n
 r.onend=()=>{talkListening=false;mic.setAttribute("aria-pressed","false");if(got)st.textContent=""};
 try{r.start()}catch(e){st.textContent=tr("Reconnaissance vocale indisponible sur cet appareil.")}};
 row.insertBefore(mic,row.lastChild);row.after(st)};
+  Object.assign(EN,{"Écouter en anglais":"Listen in English"});
+const _engTalk=engV;
+engV=function(a){_engTalk(a);if(engMode!=="talk"||!canSpeak())return;
+const log=a.querySelector('[role="log"]');if(!log)return;
+Array.from(log.children).forEach((d,i)=>{const m=talkMsgs[i];if(!m||m.r!=="a"||m.e)return;
+const x=m.t.match(/💬\s*([\s\S]*?)(?=✅|💡|$)/);const t=x?plain(x[1]).trim():"";if(!t)return;
+const b=el("button","act");b.type="button";b.title=tr("Écouter en anglais");b.setAttribute("aria-label",tr("Écouter en anglais"));
+const s=el("span","","🔊");s.setAttribute("aria-hidden","true");b.appendChild(s);
+b.onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.9;speechSynthesis.speak(u)};
+d.after(b)})};
   $("aidbtn").onclick=()=>go("help");
 </script>
 </body>
