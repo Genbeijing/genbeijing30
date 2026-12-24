@@ -230,6 +230,25 @@ const nb=el("button","btn sec","Nouvelle conversation");nb.style.marginTop="12px
 if(talkBusy){const p=el("p","mu","Réflexion en cours…");p.prepend(el("span","spin"));a.appendChild(p)}
 if(talkErr){const w=el("div","warn",talkErr);w.setAttribute("role","alert");a.appendChild(w)}
 a.appendChild(el("p","mu","Conversation générée par IA : vérifiez les corrections avant de les retenir."))};
+  Object.assign(EN,{"Parler en anglais":"Speak English","Je vous écoute…":"Listening…","Micro refusé : autorisez-le pour parler.":"Microphone denied: allow it to speak.","Je n’ai rien entendu. Réessayez.":"I heard nothing. Please try again.","Reconnaissance vocale indisponible sur cet appareil.":"Speech recognition is not available on this device."});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let talkRec=null,talkListening=false;
+const _engMic=engV;
+engV=function(a){_engMic(a);if(engMode!=="talk"||!SR)return;
+const row=a.querySelector(".row");if(!row)return;const i=row.querySelector("input");if(!i)return;
+const st=el("p","mu");st.setAttribute("role","status");
+const mic=el("button","btn sec mic","🎤");mic.type="button";mic.setAttribute("aria-label",tr("Parler en anglais"));mic.setAttribute("aria-pressed",String(talkListening));
+mic.onclick=()=>{
+if(talkListening&&talkRec){talkRec.stop();return}
+try{speechSynthesis.cancel()}catch(e){}
+const r=new SR();talkRec=r;r.lang="en-US";r.interimResults=true;r.continuous=false;
+let got=false;
+r.onstart=()=>{talkListening=true;mic.setAttribute("aria-pressed","true");st.textContent=tr("Je vous écoute…")};
+r.onresult=ev=>{let t="";for(let k=0;k<ev.results.length;k++)t+=ev.results[k][0].transcript;t=clean(t,300);if(t){got=true;i.value=t;talkDraft=t}};
+r.onerror=ev=>{st.textContent=tr(ev.error==="not-allowed"||ev.error==="service-not-allowed"?"Micro refusé : autorisez-le pour parler.":ev.error==="no-speech"?"Je n’ai rien entendu. Réessayez.":"Reconnaissance vocale indisponible sur cet appareil.")};
+r.onend=()=>{talkListening=false;mic.setAttribute("aria-pressed","false");if(got)st.textContent=""};
+try{r.start()}catch(e){st.textContent=tr("Reconnaissance vocale indisponible sur cet appareil.")}};
+row.insertBefore(mic,row.lastChild);row.after(st)};
   $("aidbtn").onclick=()=>go("help");
 </script>
 </body>
